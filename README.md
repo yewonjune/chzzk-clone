@@ -319,7 +319,7 @@ npm run dist:mac            # macOS 에서 → desktop/dist/*.dmg, *.zip (macOS 
    Traefik (K3s 기본, Let's Encrypt 자동 인증서, http→https)
      └─ Ingress chzzk (yewonjune.com, www) ─▶ Service chzzk (ClusterIP) ─▶ 준비된(readiness) 백엔드 파드만
    Deployment chzzk  ← HPA (autoscaling/v2, 1~3개, CPU 요청량 150m 대비 50%) ← Metrics Server (K3s 기본)
-     파드마다: CPU 요청 150m · 메모리 512Mi, readiness/liveness/startup probe (:8081/actuator/health/*)
+     파드마다: CPU 요청 150m · 메모리 512Mi, readiness/liveness/startup probe (:8080/actuator/health/*, 공개 점검 /actuator/health 와 같은 포트)
    StatefulSet postgres (PVC 5Gi)   기록: 사용자·방송·다시보기·댓글·후원
    Deployment redis (PVC 1Gi, AOF)  로그인 세션·CSRF, 방송 실시간 상태, 방송 메시지 중계
    PVC chzzk-uploads (10Gi)         업로드 영상 — 모든 백엔드 파드가 함께 마운트

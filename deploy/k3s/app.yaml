@@ -32,8 +32,6 @@ spec:
           ports:
             - name: http
               containerPort: 8080
-            - name: management
-              containerPort: 8081
           envFrom:
             - secretRef:
                 name: chzzk-env     # DB_USERNAME, DB_PASSWORD, (REDIS_PASSWORD, TOSS_*) — deploy/k3s/.env
@@ -53,8 +51,6 @@ spec:
               value: native
             - name: SESSION_COOKIE_SECURE
               value: "true"
-            - name: MANAGEMENT_SERVER_PORT
-              value: "8081"
             - name: JAVA_TOOL_OPTIONS
               value: "-XX:MaxRAMPercentage=70 -XX:+ExitOnOutOfMemoryError -XX:ActiveProcessorCount=1"
           # CPU 요청량: HPA 사용률(%)의 기준. 산정 근거는 README "최대 파드 수 산정"
@@ -67,16 +63,16 @@ spec:
               memory: 768Mi
           # 기동이 느린 1 OCPU 를 고려해 최대 5초 x 60 = 5분까지 liveness 판단을 미룸
           startupProbe:
-            httpGet: { path: /actuator/health/liveness, port: management }
+            httpGet: { path: /actuator/health/liveness, port: http }
             periodSeconds: 5
             failureThreshold: 60
           livenessProbe:
-            httpGet: { path: /actuator/health/liveness, port: management }
+            httpGet: { path: /actuator/health/liveness, port: http }
             periodSeconds: 10
             failureThreshold: 3
           # 준비된 파드(DB·Redis 까지 응답)만 Service 대상에 들어감
           readinessProbe:
-            httpGet: { path: /actuator/health/readiness, port: management }
+            httpGet: { path: /actuator/health/readiness, port: http }
             periodSeconds: 5
             failureThreshold: 2
           lifecycle:
