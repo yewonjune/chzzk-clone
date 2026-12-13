@@ -1,4 +1,4 @@
-// 치지직 데스크톱 화면: 서버의 공개 조회 API 로 방송·다시보기 목록을 보여주고 재생합니다.
+// 조잘조잘 데스크톱 화면: 서버의 공개 조회 API 로 방송·다시보기 목록을 보여주고 재생합니다.
 //  - 다시보기: <video> 로 서버의 영상 주소 재생 (구간 탐색 = Range 요청)
 //  - 라이브: 웹 시청 화면(live.html)과 같은 시그널링 프로토콜로 WebRTC 시청 (시청자로만 입장, 쿠키 없음)
 'use strict';
@@ -254,7 +254,7 @@ async function route() {
   $('watch-view').hidden = !watching;
   clearInterval(state.listTimer);
   if (!watching) {
-    document.title = '치지직';
+    document.title = '조잘조잘';
     await loadList();
     state.listTimer = setInterval(loadList, 10000); // 새 방송·종료를 10초마다 반영
     return;
@@ -262,7 +262,7 @@ async function route() {
   try {
     if (kind === 'live') await openLive(id);
     else await openReplay(id);
-    document.title = `${$('title').textContent} - 치지직`;
+    document.title = `${$('title').textContent} - 조잘조잘`;
   } catch (e) {
     overlay(e.message);
   }
@@ -275,7 +275,7 @@ async function applyConfig() {
   state.server = state.config.serverUrl;
   $('server-label').textContent = state.server.replace(/^https?:\/\//, '');
   $('server-default').textContent = state.config.defaultServerUrl;
-  $('app-version').textContent = `치지직 데스크톱 ${state.config.version} (${state.config.platform})`;
+  $('app-version').textContent = `조잘조잘 데스크톱 ${state.config.version} (${state.config.platform})`;
 }
 
 function openSettings() {

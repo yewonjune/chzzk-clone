@@ -1,4 +1,4 @@
-# 치지직 서버: cluster 프로필로 여러 개 (개수는 HPA 가 2~5개로 조정하므로 replicas 를 적지 않음)
+# 조잘조잘 서버: cluster 프로필로 여러 개 (개수는 HPA 가 2~5개로 조정하므로 replicas 를 적지 않음)
 # 이미지: 로컬에서 만든 chzzk:local 을 그대로 사용 (docker build -t chzzk:local .)
 #         Docker Desktop Kubernetes 는 Docker 와 이미지 저장소를 같이 쓰므로 레지스트리 push 가 필요 없음.
 #         다시 빌드한 뒤에는 kubectl -n chzzk rollout restart deployment/chzzk

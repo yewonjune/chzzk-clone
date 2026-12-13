@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 치지직 6단계: OCI VM(Ubuntu 22.04/24.04, ARM64 또는 x86_64) 최초 준비
+# 조잘조잘 6단계: OCI VM(Ubuntu 22.04/24.04, ARM64 또는 x86_64) 최초 준비
 #   1) Docker Engine + Compose 플러그인 설치
 #   2) OS 방화벽(iptables)에 80·443(+선택 TURN 포트) 허용 — OCI Ubuntu 이미지는 22번 외에는 기본으로 막혀 있음
 #   3) 저장소 받기

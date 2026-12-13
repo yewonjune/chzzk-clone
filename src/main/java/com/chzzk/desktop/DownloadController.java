@@ -19,13 +19,13 @@ public class DownloadController {
 
     static final List<String[]> FILES = List.of(
             // os, arch, kind, file, note
-            new String[]{"windows", "x64", "installer", "Chzzk-Setup-win-x64.exe", "설치 프로그램 (권장)"},
-            new String[]{"windows", "x64", "portable", "Chzzk-win-x64.zip", "설치 없이 압축 풀고 실행"},
-            new String[]{"windows", "arm64", "installer", "Chzzk-Setup-win-arm64.exe", "ARM 노트북(Snapdragon 등)"},
-            new String[]{"macos", "arm64", "installer", "Chzzk-mac-arm64.dmg", "Apple Silicon (M1~M4)"},
-            new String[]{"macos", "arm64", "portable", "Chzzk-mac-arm64.zip", "Apple Silicon, 압축 파일"},
-            new String[]{"macos", "x64", "installer", "Chzzk-mac-x64.dmg", "Intel Mac"},
-            new String[]{"macos", "x64", "portable", "Chzzk-mac-x64.zip", "Intel Mac, 압축 파일"});
+            new String[]{"windows", "x64", "installer", "JOJAL-Setup-win-x64.exe", "설치 프로그램 (권장)"},
+            new String[]{"windows", "x64", "portable", "JOJAL-win-x64.zip", "설치 없이 압축 풀고 실행"},
+            new String[]{"windows", "arm64", "installer", "JOJAL-Setup-win-arm64.exe", "ARM 노트북(Snapdragon 등)"},
+            new String[]{"macos", "arm64", "installer", "JOJAL-mac-arm64.dmg", "Apple Silicon (M1~M4)"},
+            new String[]{"macos", "arm64", "portable", "JOJAL-mac-arm64.zip", "Apple Silicon, 압축 파일"},
+            new String[]{"macos", "x64", "installer", "JOJAL-mac-x64.dmg", "Intel Mac"},
+            new String[]{"macos", "x64", "portable", "JOJAL-mac-x64.zip", "Intel Mac, 압축 파일"});
 
     private final DesktopProperties props;
 

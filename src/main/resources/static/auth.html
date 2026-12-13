@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>치지직 - 로그인</title>
+  <title>조잘조잘 - 로그인</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <header class="topbar">
-    <a class="logo" href="/"><span class="logo-mark">▶</span><span class="logo-text">치지<span class="accent">직</span></span></a>
+    <a class="logo" href="/"><span class="logo-mark">▶</span><span class="logo-text">조잘<span class="accent">조잘</span></span></a>
     <div class="nav"><a class="btn" href="/">목록</a></div>
   </header>
   <main>
@@ -52,7 +52,7 @@
       document.querySelectorAll('[data-signup]').forEach((el) => { el.hidden = m !== 'signup'; });
       $('submit').textContent = m === 'signup' ? '가입하고 로그인' : '로그인';
       $('password').autocomplete = m === 'signup' ? 'new-password' : 'current-password';
-      document.title = `치지직 - ${m === 'signup' ? '회원가입' : '로그인'}`;
+      document.title = `조잘조잘 - ${m === 'signup' ? '회원가입' : '로그인'}`;
       $('error').textContent = '';
     }
     document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));

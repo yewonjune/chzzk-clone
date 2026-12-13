@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 치지직 7단계: OCI VM 한 대에 K3s 단일 노드 설치 + 백엔드 배포 (Ubuntu 22.04/24.04, aarch64 또는 x86_64)
+# 조잘조잘 7단계: OCI VM 한 대에 K3s 단일 노드 설치 + 백엔드 배포 (Ubuntu 22.04/24.04, aarch64 또는 x86_64)
 #
 # 사용 (VM 에서, 저장소 루트):
 #   cp deploy/k3s/.env.example deploy/k3s/.env && nano deploy/k3s/.env   # ACME_EMAIL, DB_PASSWORD 등

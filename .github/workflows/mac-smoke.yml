@@ -28,18 +28,18 @@ jobs:
 
       - name: 공개 링크로 내려받기
         run: |
-          URL="https://github.com/yewonjune/chzzk-clone/releases/latest/download/Chzzk-mac-${{ matrix.arch }}.dmg"
-          curl -fL --retry 3 -o Chzzk.dmg "$URL"
-          ls -l Chzzk.dmg
+          URL="https://github.com/yewonjune/chzzk-clone/releases/latest/download/JOJAL-mac-${{ matrix.arch }}.dmg"
+          curl -fL --retry 3 -o JOJAL.dmg "$URL"
+          ls -l JOJAL.dmg
 
       - name: 설치 (dmg → /Applications, Gatekeeper 격리 표시 제거)
         run: |
-          hdiutil attach Chzzk.dmg -nobrowse -mountpoint /Volumes/Chzzk
-          cp -R /Volumes/Chzzk/*.app /Applications/
-          hdiutil detach /Volumes/Chzzk
-          xattr -dr com.apple.quarantine /Applications/Chzzk.app || true
-          codesign -dv /Applications/Chzzk.app 2>&1 | head -5
-          file /Applications/Chzzk.app/Contents/MacOS/*
+          hdiutil attach JOJAL.dmg -nobrowse -mountpoint /Volumes/JOJAL
+          cp -R /Volumes/JOJAL/*.app /Applications/
+          hdiutil detach /Volumes/JOJAL
+          xattr -dr com.apple.quarantine /Applications/JOJAL.app || true
+          codesign -dv /Applications/JOJAL.app 2>&1 | head -5
+          file /Applications/JOJAL.app/Contents/MacOS/*
 
       - name: 실행 · 목록 조회 · 다시보기 재생
         env:
@@ -48,7 +48,7 @@ jobs:
           CHZZK_SMOKE_WAIT: "8000"
           CHZZK_SMOKE_SHOT: ${{ github.workspace }}/screenshot-${{ matrix.arch }}.png
         run: |
-          BIN=$(ls /Applications/Chzzk.app/Contents/MacOS/* | head -1)
+          BIN=$(ls /Applications/JOJAL.app/Contents/MacOS/* | head -1)
           ( "$BIN" 2>&1 & PID=$!; sleep 60; kill $PID 2>/dev/null ) | tee run.log
           LINE=$(grep '^CHZZK_SMOKE ' run.log | tail -1 | sed 's/^CHZZK_SMOKE //')
           echo "$LINE"

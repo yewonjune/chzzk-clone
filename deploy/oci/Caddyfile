@@ -1,4 +1,4 @@
-# 치지직 HTTPS 앞단 (Caddy)
+# 조잘조잘 HTTPS 앞단 (Caddy)
 #  - {$DOMAIN} 으로 들어온 요청에 Let's Encrypt 인증서를 자동 발급·갱신 (80 번 포트로 HTTP-01 인증)
 #  - http:// 는 https:// 로 자동 이동
 #  - WebSocket(/ws/**)·Range 요청(영상 구간 탐색)도 그대로 전달

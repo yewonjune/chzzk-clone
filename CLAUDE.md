@@ -1,4 +1,4 @@
-# 치지직 (chzzk-clone)
+# 조잘조잘 (chzzk-clone)
 
 ## Agent skills
 

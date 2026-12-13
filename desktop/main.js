@@ -1,4 +1,4 @@
-// 치지직 데스크톱 클라이언트 (Electron 메인 프로세스)
+// 조잘조잘 데스크톱 클라이언트 (Electron 메인 프로세스)
 //  - 화면 파일(renderer/)은 app://chzzk/ 출처로 제공 → 서버의 DESKTOP_ORIGINS 와 같아야 조회 API·시청 WebSocket 이 허용됨
 //  - 서버 주소: 빌드 때 package.json 의 chzzkServerUrl (CI 에서 저장소 변수로 주입), 사용자가 설정에서 바꾸면 userData/settings.json 에 저장
 const { app, BrowserWindow, protocol, net, ipcMain, shell, Menu } = require('electron');
@@ -72,7 +72,7 @@ function createWindow() {
     height: 800,
     minWidth: 720,
     minHeight: 520,
-    title: '치지직',
+    title: '조잘조잘',
     backgroundColor: '#0e0f12',
     autoHideMenuBar: true,
     webPreferences: {

@@ -1,4 +1,4 @@
-// 치지직 5단계: 오토스케일 확인용 k6 부하 스크립트
+// 조잘조잘 5단계: 오토스케일 확인용 k6 부하 스크립트
 //
 // 실행 (설치 없이 Docker 로, 저장소 루트에서):
 //   docker run --rm -i -e BASE_URL=http://host.docker.internal:8080 grafana/k6:0.54.0 run - < load/autoscale.js

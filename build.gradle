@@ -6,7 +6,7 @@ plugins {
 
 group = 'com.chzzk'
 version = '0.1.0'
-description = '치지직 - 녹화 방송 등록/시청 서비스'
+description = '조잘조잘 - 녹화 방송 등록/시청 서비스'
 
 java {
     sourceCompatibility = JavaVersion.VERSION_17

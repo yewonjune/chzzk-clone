@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 치지직 7단계: 배포한 서비스(https://yewonjune.com)에 부하를 주어 K3s HPA 가 파드를 늘리고 줄이는지 확인
+# 조잘조잘 7단계: 배포한 서비스(https://yewonjune.com)에 부하를 주어 K3s HPA 가 파드를 늘리고 줄이는지 확인
 #
 # 부하 경로: 비로그인 시청자가 GET /api/broadcasts, /api/replays, /api/replays/{id} 를 반복 조회 (load/autoscale.js 의 browse)
 #            + 로그인 사용자 한 명이 부하 전·중·후 로그인·방송 목록·댓글 유지를 1초마다 확인 (watch)

@@ -115,7 +115,7 @@ public class DonationService {
 
         Donation d = donations.save(new Donation(newOrderId(), broadcast, replay, truncate(title, 100), recipient, donor,
                 value, message, gateway.provider()));
-        String orderName = truncate("치지직 후원 - " + recipient.getNickname(), 100);
+        String orderName = truncate("조잘조잘 후원 - " + recipient.getNickname(), 100);
         return new Checkout(d.getOrderId(), orderName, value, gateway.provider(), gateway.clientKey(),
                 OwnerResponse.of(recipient), d.getTargetTitle());
     }

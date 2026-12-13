@@ -1,4 +1,4 @@
-# 치지직 데스크톱 앱: Windows·macOS 패키지를 빌드해 GitHub Releases 에 올립니다.
+# 조잘조잘 데스크톱 앱: Windows·macOS 패키지를 빌드해 GitHub Releases 에 올립니다.
 #
 # 실행 방법
 #   git tag desktop-v1.0.0 && git push origin desktop-v1.0.0     → 빌드 + 릴리스 생성(파일 첨부)
@@ -90,11 +90,11 @@ jobs:
 
       - uses: softprops/action-gh-release@v2
         with:
-          name: 치지직 데스크톱 ${{ github.ref_name }}
+          name: 조잘조잘 데스크톱 ${{ github.ref_name }}
           body: |
             Windows(x64·arm64)·macOS(Apple Silicon·Intel) 설치 파일입니다. 설치 방법은 서버의 /download.html 을 참고하세요.
-            - Windows: Chzzk-Setup-win-x64.exe / Chzzk-Setup-win-arm64.exe / Chzzk-win-x64.zip
-            - macOS: Chzzk-mac-arm64.dmg / Chzzk-mac-x64.dmg (+ zip)
+            - Windows: JOJAL-Setup-win-x64.exe / JOJAL-Setup-win-arm64.exe / JOJAL-win-x64.zip
+            - macOS: JOJAL-mac-arm64.dmg / JOJAL-mac-x64.dmg (+ zip)
             코드 서명·공증을 하지 않았으므로 처음 실행할 때 OS 확인 창에서 허용이 필요합니다.
           files: dist/*
           make_latest: true

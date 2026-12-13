@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>치지직 - 방송 시작</title>
+  <title>조잘조잘 - 방송 시작</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <header class="topbar">
-    <a class="logo" href="/"><span class="logo-mark">▶</span><span class="logo-text">치지<span class="accent">직</span></span></a>
+    <a class="logo" href="/"><span class="logo-mark">▶</span><span class="logo-text">조잘<span class="accent">조잘</span></span></a>
     <div class="nav"><a class="btn" href="/" id="home-link">목록</a><span id="auth-slot"></span></div>
   </header>
   <main>
@@ -157,7 +157,7 @@
 
     function goLive() {
       s.live = true;
-      document.title = `🔴 ${s.broadcast.title} - 치지직`;
+      document.title = `🔴 ${s.broadcast.title} - 조잘조잘`;
       $('heading').textContent = s.broadcast.title;
       $('setup').hidden = true;
       $('live-controls').hidden = false;
@@ -270,7 +270,7 @@
       setConnNote('');
       s.stream?.getTracks().forEach((t) => t.stop());
       s.wakeLock?.release().catch(() => {});
-      document.title = '치지직 - 방송 종료';
+      document.title = '조잘조잘 - 방송 종료';
       $('live-controls').hidden = true;
       $('hud').hidden = true;
       if (s.broadcast) $('ended-link').href = `/live.html?id=${s.broadcast.id}`;

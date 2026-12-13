@@ -1,4 +1,4 @@
-# 치지직 (Chzzk)
+# 조잘조잘 (JOJAL)
 
 **휴대폰으로 라이브 방송을 하고**, 방송과 **녹화 영상(다시보기)을 시청**하며, 로그인한 사용자가 **댓글**을 달고 스트리머에게 **후원(도네이션)** 하는 스트리밍 사이트입니다.
 
@@ -279,11 +279,11 @@ $C logs -f caddy            # "certificate obtained successfully"
 
 | OS | 아키텍처 | 파일 | 설치·실행 |
 | --- | --- | --- | --- |
-| Windows 10/11 | x64 | `Chzzk-Setup-win-x64.exe` | 실행 → "Windows의 PC 보호" 창에서 **추가 정보 → 실행** → 설치 → 바탕화면 **치지직** |
-| Windows 10/11 | x64 | `Chzzk-win-x64.zip` | 압축 풀고 `Chzzk.exe` 실행 (설치 없음) |
-| Windows 11 | arm64 | `Chzzk-Setup-win-arm64.exe` | x64 와 같음 |
-| macOS 12+ | arm64 (Apple Silicon) | `Chzzk-mac-arm64.dmg` / `.zip` | dmg 열기 → Chzzk 를 Applications 로 → 처음 실행이 막히면 **시스템 설정 → 개인정보 보호 및 보안 → 그래도 열기** (14 이하는 Control-클릭 → 열기). "손상됨"이 뜨면 `xattr -dr com.apple.quarantine /Applications/Chzzk.app` |
-| macOS 12+ | x64 (Intel) | `Chzzk-mac-x64.dmg` / `.zip` | arm64 와 같음 |
+| Windows 10/11 | x64 | `JOJAL-Setup-win-x64.exe` | 실행 → "Windows의 PC 보호" 창에서 **추가 정보 → 실행** → 설치 → 바탕화면 **조잘조잘** |
+| Windows 10/11 | x64 | `JOJAL-win-x64.zip` | 압축 풀고 `JOJAL.exe` 실행 (설치 없음) |
+| Windows 11 | arm64 | `JOJAL-Setup-win-arm64.exe` | x64 와 같음 |
+| macOS 12+ | arm64 (Apple Silicon) | `JOJAL-mac-arm64.dmg` / `.zip` | dmg 열기 → JOJAL 를 Applications 로 → 처음 실행이 막히면 **시스템 설정 → 개인정보 보호 및 보안 → 그래도 열기** (14 이하는 Control-클릭 → 열기). "손상됨"이 뜨면 `xattr -dr com.apple.quarantine /Applications/JOJAL.app` |
+| macOS 12+ | x64 (Intel) | `JOJAL-mac-x64.dmg` / `.zip` | arm64 와 같음 |
 
 코드 서명 인증서가 없어(유료) 처음 실행할 때 OS 확인이 한 번 필요합니다. 앱은 처음부터 빌드 때 지정한 서버에 연결되며, 오른쪽 위 **서버 설정**에서 바꿀 수 있습니다.
 
@@ -445,7 +445,7 @@ HPA 는 파드의 **CPU 요청량** 합이 노드의 할당 가능 CPU 안에 �
   - 다시보기: 서버 영상 재생(구간 탐색), 라이브: 웹 시청 화면과 같은 시그널링으로 **WebRTC 시청**(자동 재연결, 시청자 수, 방송 종료 표시)
   - 서버 주소: 빌드할 때 넣은 기본값(`CHZZK_SERVER_URL`) + 앱의 **서버 설정**에서 변경 가능
   - 보안: 화면은 `app://chzzk` 로만 로드, contextIsolation·sandbox, CSP, 외부 링크는 기본 브라우저로. 댓글·후원·송출은 웹으로 안내(앱은 시청 전용)
-  - 패키지: Windows `Chzzk-Setup-win-x64.exe`·`Chzzk-Setup-win-arm64.exe`(NSIS 설치), `Chzzk-win-x64.zip`(설치 없이), macOS `Chzzk-mac-arm64.dmg`·`Chzzk-mac-x64.dmg`(+zip). 코드 서명 인증서 없음 — macOS 는 ad-hoc 서명(Apple Silicon 실행용), 공증 없음
+  - 패키지: Windows `JOJAL-Setup-win-x64.exe`·`JOJAL-Setup-win-arm64.exe`(NSIS 설치), `JOJAL-win-x64.zip`(설치 없이), macOS `JOJAL-mac-arm64.dmg`·`JOJAL-mac-x64.dmg`(+zip). 코드 서명 인증서 없음 — macOS 는 ad-hoc 서명(Apple Silicon 실행용), 공증 없음
   - [`.github/workflows/desktop.yml`](.github/workflows/desktop.yml): `desktop-v*` 태그를 push 하면 Windows·macOS 러너가 빌드해 **GitHub Releases** 에 올림 (파일 이름에 버전이 없어 `releases/latest/download/<파일>` 이 항상 최신)
 - **자동 테스트**: 기본 23개 (+ `DesktopAccessTest` 2개: 데스크톱 출처 조회·시청 허용, 다른 출처·상태 변경 차단, 프록시 뒤 HTTPS 요청의 같은 출처 인식)
 
@@ -626,7 +626,9 @@ VM 에서 터미널 3개(SSH)를 열고, 부하는 PC 에서 줍니다.
 | 다운로드 페이지 → macOS dmg 받기·실행(Gatekeeper 허용), 목록·다시보기·라이브 | macOS ___ / ___ | 외부 | ⬜ Mac 확인 후 기입 | |
 | GitHub Actions 빌드(`desktop-v1.0.0` 태그) → Releases 7개 파일 (win x64·arm64 exe, win x64 zip, mac arm64·x64 dmg·zip) | windows-latest, macos-latest | — | ✅ 성공 (3분 46초) | 2026-11-22 |
 
-> ✅ 줄은 실제로 실행한 결과입니다. macOS 는 아직 확인하지 않아 ⬜ 로 남겨 두었고, 확인한 뒤 OS 버전·아키텍처·결과를 채웁니다. 앱이 서버와 실제로 통신하는지는 사람 없이도 확인할 수 있습니다: `CHZZK_SMOKE=1 CHZZK_SMOKE_OPEN=replay/1 Chzzk.exe` → 표준 출력에 목록 개수와 재생 상태(`readyState`, `currentTime`)가 찍히고 종료됩니다.
+> ✅ 줄은 실제로 실행한 결과입니다. macOS 는 아직 확인하지 않아 ⬜ 로 남겨 두었고, 확인한 뒤 OS 버전·아키텍처·결과를 채웁니다. 앱이 서버와 실제로 통신하는지는 사람 없이도 확인할 수 있습니다: `CHZZK_SMOKE=1 CHZZK_SMOKE_OPEN=replay/1 JOJAL.exe` → 표준 출력에 목록 개수와 재생 상태(`readyState`, `currentTime`)가 찍히고 종료됩니다.
+>
+> 서비스 이름을 치지직(Chzzk)에서 **조잘조잘(JOJAL)** 로 바꿨습니다. 위 기록의 `Chzzk-*` 파일 이름은 그때(`desktop-v1.0.0`) 실제로 만든 파일 이름이라 그대로 두었고, 다음 데스크톱 릴리스부터는 `JOJAL-*` 이름으로 올라갑니다. 코드 안의 패키지(`com.chzzk`)·환경변수(`CHZZK_*`)·Kubernetes 이름(`chzzk`)은 배포 중인 서버와 맞추기 위해 바꾸지 않았습니다.
 
 ### E. 로컬 오토스케일 (5단계) — 부하에 따라 늘고 줄기, 그동안 상태 유지
 

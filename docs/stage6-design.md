@@ -1,4 +1,4 @@
-# 치지직 6단계 설계 문서
+# 조잘조잘 6단계 설계 문서
 
 > 범위: 백엔드를 **OCI Always Free VM** 에 배포하고 구매한 **도메인 + HTTPS** 로 공개, **Windows·macOS 데스크톱 클라이언트**를 빌드해 다운로드 페이지로 배포.
 > 1~5단계 기능(다시보기, 휴대폰 라이브, 인증·인가·댓글, 도네이션, 상태 외부화)은 유지한다. 주요 결정은 [ADR-0007](adr/0007-single-vm-compose-with-caddy.md).
@@ -87,7 +87,7 @@ electron-builder 는 macOS 패키지를 macOS 에서만 만들 수 있어 GitHub
 
 ### 3-5. 항상 최신 파일을 가리키는 다운로드 링크
 
-릴리스 파일 이름에 버전을 넣지 않아(`Chzzk-Setup-win-x64.exe`) `releases/latest/download/<파일>` 이 항상 최신 릴리스의 파일을 가리킵니다. 서버는 새 버전을 낼 때 다시 배포할 필요가 없고, 버전은 릴리스 이름(태그 `desktop-vX.Y.Z`)과 앱의 설정 창에서 확인합니다.
+릴리스 파일 이름에 버전을 넣지 않아(`JOJAL-Setup-win-x64.exe`) `releases/latest/download/<파일>` 이 항상 최신 릴리스의 파일을 가리킵니다. 서버는 새 버전을 낼 때 다시 배포할 필요가 없고, 버전은 릴리스 이름(태그 `desktop-vX.Y.Z`)과 앱의 설정 창에서 확인합니다.
 
 ### 3-6. 사람 없이 패키지를 점검하기
 

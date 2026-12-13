@@ -1,8 +1,8 @@
 {
   "name": "chzzk-desktop",
-  "productName": "Chzzk",
+  "productName": "JOJAL",
   "version": "1.0.0",
-  "description": "치지직 데스크톱 클라이언트 - 방송 목록 조회와 라이브·다시보기 재생",
+  "description": "조잘조잘 데스크톱 클라이언트 - 방송 목록 조회와 라이브·다시보기 재생",
   "author": "yewonjune",
   "license": "UNLICENSED",
   "private": true,
@@ -20,7 +20,7 @@
   },
   "build": {
     "appId": "com.chzzk.desktop",
-    "productName": "Chzzk",
+    "productName": "JOJAL",
     "directories": {
       "output": "dist"
     },
@@ -46,16 +46,16 @@
           ]
         }
       ],
-      "artifactName": "Chzzk-win-${arch}.${ext}"
+      "artifactName": "JOJAL-win-${arch}.${ext}"
     },
     "nsis": {
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "shortcutName": "치지직",
+      "shortcutName": "조잘조잘",
       "buildUniversalInstaller": false,
-      "artifactName": "Chzzk-Setup-win-${arch}.${ext}"
+      "artifactName": "JOJAL-Setup-win-${arch}.${ext}"
     },
     "mac": {
       "target": [
@@ -75,15 +75,15 @@
         }
       ],
       "category": "public.app-category.video",
-      "artifactName": "Chzzk-mac-${arch}.${ext}",
+      "artifactName": "JOJAL-mac-${arch}.${ext}",
       "identity": null,
       "hardenedRuntime": false,
       "extendInfo": {
-        "CFBundleDisplayName": "치지직"
+        "CFBundleDisplayName": "조잘조잘"
       }
     },
     "dmg": {
-      "artifactName": "Chzzk-mac-${arch}.${ext}"
+      "artifactName": "JOJAL-mac-${arch}.${ext}"
     },
     "afterPack": "./build/adhoc-sign.cjs"
   },

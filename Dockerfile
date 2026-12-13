@@ -1,4 +1,4 @@
-# 치지직 서버 이미지 (5단계). 로컬 JDK 없이 Docker 만으로 빌드합니다.
+# 조잘조잘 서버 이미지 (5단계). 로컬 JDK 없이 Docker 만으로 빌드합니다.
 #   docker build -t chzzk:local .
 # 실행 단계는 Java 17 JRE. 기본 프로필(H2·로컬 폴더)로도 뜨지만, 클러스터에서는 SPRING_PROFILES_ACTIVE=cluster 로 실행합니다.
 

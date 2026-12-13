@@ -1,4 +1,4 @@
-# 치지직 5단계: Docker Desktop 내장 Kubernetes 배포 (ADR-0006)
+# 조잘조잘 5단계: Docker Desktop 내장 Kubernetes 배포 (ADR-0006)
 #
 # 구성: PostgreSQL(StatefulSet+PVC) · Redis · 업로드 공유 PVC · 서버 Deployment(cluster 프로필)
 #       · LoadBalancer Service · HPA(2~5개, CPU 50%)
