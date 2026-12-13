@@ -3,7 +3,9 @@
 # 실행 단계는 Java 17 JRE. 기본 프로필(H2·로컬 폴더)로도 뜨지만, 클러스터에서는 SPRING_PROFILES_ACTIVE=cluster 로 실행합니다.
 
 # ---- 1단계: bootJar 빌드 ----
-FROM eclipse-temurin:17-jdk AS build
+# 빌드 단계는 빌드하는 기계의 아키텍처로 실행 (jar 는 아키텍처와 무관). 여러 아키텍처를 한 번에 만들 때(buildx --platform)
+# arm64 를 에뮬레이션으로 Gradle 빌드하지 않아도 되어 빠름. 실행 단계만 대상 아키텍처(linux/arm64, linux/amd64) 이미지를 씀
+FROM --platform=$BUILDPLATFORM eclipse-temurin:17-jdk AS build
 WORKDIR /src
 # 의존성 캐시: 빌드 스크립트가 바뀌지 않으면 소스만 바꿔도 의존성을 다시 받지 않음
 COPY gradlew settings.gradle build.gradle ./

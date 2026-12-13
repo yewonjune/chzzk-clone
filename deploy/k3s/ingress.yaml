@@ -1,0 +1,51 @@
+# 공개 도메인 연결: K3s 기본 Traefik 이 80/443 을 받아 Service chzzk 로 보냄
+#  - 인증서: traefik-config.yaml 의 Let's Encrypt 리졸버(le)가 yewonjune.com·www 인증서를 자동 발급·갱신
+#  - http:// 요청은 https:// 로 이동 (이미 https 인 요청은 그대로 통과)
+#  - WebSocket(/ws/**)·영상 Range 요청도 그대로 전달
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: redirect-https
+  namespace: chzzk
+spec:
+  redirectScheme:
+    scheme: https
+    permanent: true
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: chzzk
+  namespace: chzzk
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    traefik.ingress.kubernetes.io/router.tls.certresolver: le
+    traefik.ingress.kubernetes.io/router.middlewares: chzzk-redirect-https@kubernetescrd
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - yewonjune.com
+        - www.yewonjune.com
+  rules:
+    - host: yewonjune.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: chzzk
+                port:
+                  name: http
+    - host: www.yewonjune.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: chzzk
+                port:
+                  name: http

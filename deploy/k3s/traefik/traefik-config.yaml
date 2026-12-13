@@ -1,0 +1,19 @@
+# K3s 기본 Traefik 설정 덧씌우기: Let's Encrypt 인증서 자동 발급 (HTTP-01, 80번 포트)
+# 이메일을 채운 뒤 적용합니다 (install.sh 가 처리, kubectl apply -f deploy/k3s/ 에는 포함되지 않음):
+#   sed "s/ACME_EMAIL_PLACEHOLDER/<이메일>/" deploy/k3s/traefik/traefik-config.yaml | kubectl apply -f -
+# ACME_EMAIL_PLACEHOLDER 는 install.sh 가 deploy/k3s/.env 의 ACME_EMAIL 로 바꿉니다.
+# 인증서는 Traefik 의 영구 볼륨(/data/acme.json)에 저장되어 Traefik 이 다시 떠도 재발급하지 않습니다.
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata:
+  name: traefik
+  namespace: kube-system
+spec:
+  valuesContent: |-
+    persistence:
+      enabled: true
+      size: 128Mi
+    additionalArguments:
+      - "--certificatesresolvers.le.acme.email=ACME_EMAIL_PLACEHOLDER"
+      - "--certificatesresolvers.le.acme.storage=/data/acme.json"
+      - "--certificatesresolvers.le.acme.httpchallenge.entrypoint=web"

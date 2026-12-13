@@ -1,0 +1,13 @@
+# 치지직 7단계: OCI VM 한 대(K3s 단일 노드)에서 백엔드 자동 확장
+#
+# 순서 (VM 에서, 저장소 루트):  bash deploy/k3s/install.sh  가 아래를 차례로 실행합니다.
+#   1) K3s 설치 (Traefik·Metrics Server·local-path 스토리지 포함)
+#   2) Traefik 에 Let's Encrypt 설정 (traefik-config.yaml → /var/lib/rancher/k3s/server/manifests/)
+#   3) 이 namespace
+#   4) Secret chzzk-env  ← deploy/k3s/.env (git 제외, .env.example 복사 후 채움)
+#        kubectl -n chzzk create secret generic chzzk-env --from-env-file=deploy/k3s/.env
+#   5) kubectl apply -f deploy/k3s/   (PostgreSQL · Redis · 업로드 볼륨 · 백엔드 · Ingress · HPA)
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: chzzk

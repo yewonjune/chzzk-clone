@@ -1,0 +1,28 @@
+# 자동 확장: 백엔드 파드 1~3개, 평균 CPU 사용률(요청량 150m 대비) 50% 목표
+# 지표: K3s 에 포함된 Metrics Server (kubectl top pods 로 확인)
+# 최대 3개인 이유: README "최대 파드 수 산정" (1 OCPU VM 에서 K3s·DB·Redis 몫을 뺀 CPU 요청 여유)
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: chzzk
+  namespace: chzzk
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: chzzk
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+    # 축소는 Kubernetes 기본값(5분 동안 지켜본 뒤)을 명시
+    scaleDown:
+      stabilizationWindowSeconds: 300

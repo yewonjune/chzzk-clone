@@ -9,7 +9,8 @@
 | 3단계 | 회원가입·로그인·로그아웃, 소유자 권한(등록·수정·삭제·송출 제어), 댓글(작성·목록·수정·삭제) |
 | 4단계 | 도네이션: 방송자·금액 선택 → **테스트 모드 결제** → 서버가 승인·금액·받는 사람 확인 후 확정, 중복 승인 통지 방지, 방송별 후원 내역·합계 |
 | 5단계 | 로컬 오토스케일: 컨테이너 이미지, Docker Desktop Kubernetes 에서 2~5개 인스턴스 + HPA, 상태를 PostgreSQL·Redis·공유 볼륨으로 외부화, 서버가 바뀌어도 방송이 이어지는 재연결 유예 |
-| **6단계 (현재)** | 도메인·OCI Always Free VM 배포(Docker Compose + Caddy 자동 HTTPS — A1 재고 부족으로 실제 배포는 **E2.1.Micro + H2**), **Windows·macOS 데스크톱 앱**(Electron, GitHub Actions 로 빌드 → Releases), 다운로드 페이지 `/download.html` |
+| 6단계 | 도메인·OCI Always Free VM 배포(Docker Compose + Caddy 자동 HTTPS — A1 재고 부족으로 실제 배포는 **E2.1.Micro + H2**), **Windows·macOS 데스크톱 앱**(Electron, GitHub Actions 로 빌드 → Releases), 다운로드 페이지 `/download.html` |
+| **7단계 (현재)** | OCI **A1 VM 한 대(1 OCPU·6GB, ARM64)에 K3s** 단일 노드 → 백엔드 Deployment + Service + Traefik Ingress(HTTPS) + **HPA(1~3개, CPU 50%)**, 상태는 PostgreSQL·Redis·볼륨, 이미지는 GitHub Actions 로 linux/arm64 빌드 → GHCR |
 
 - 백엔드: Java 17+ · Spring Boot 4.1 (Spring MVC, Spring Data JPA, Spring WebSocket, **Spring Security**)
 - 인증: 서버 세션(쿠키) + BCrypt 비밀번호 + CSRF 토큰 ([ADR-0003](docs/adr/0003-session-auth-with-spring-security.md))
@@ -304,6 +305,89 @@ npm run dist:win            # Windows 에서 → desktop/dist/*.exe, *.zip
 npm run dist:mac            # macOS 에서 → desktop/dist/*.dmg, *.zip (macOS 패키지는 macOS 에서만 빌드 가능)
 ```
 
+## 단일 VM 오토스케일 (7단계: OCI A1 · K3s · HPA)
+
+6단계의 공개 주소(`https://yewonjune.com`)와 데스크톱 앱은 그대로 두고, 백엔드를 **OCI VM 한 대의 K3s** 위에서 부하에 따라 1~3개 파드로 자동 조절합니다. 설정: [`deploy/k3s/`](deploy/k3s/)
+
+### 구성
+
+```
+ 인터넷 ── DNS yewonjune.com A → 140.83.54.21 (A1 VM)
+   │ 80/443 (OCI 보안 목록 + VM iptables)
+   ▼
+ OCI VM.Standard.A1.Flex  1 OCPU · 6GB · aarch64 · Ubuntu 24.04 — K3s 단일 노드 (kubectl get nodes = 1대)
+   Traefik (K3s 기본, Let's Encrypt 자동 인증서, http→https)
+     └─ Ingress chzzk (yewonjune.com, www) ─▶ Service chzzk (ClusterIP) ─▶ 준비된(readiness) 백엔드 파드만
+   Deployment chzzk  ← HPA (autoscaling/v2, 1~3개, CPU 요청량 150m 대비 50%) ← Metrics Server (K3s 기본)
+     파드마다: CPU 요청 150m · 메모리 512Mi, readiness/liveness/startup probe (:8081/actuator/health/*)
+   StatefulSet postgres (PVC 5Gi)   기록: 사용자·방송·다시보기·댓글·후원
+   Deployment redis (PVC 1Gi, AOF)  로그인 세션·CSRF, 방송 실시간 상태, 방송 메시지 중계
+   PVC chzzk-uploads (10Gi)         업로드 영상 — 모든 백엔드 파드가 함께 마운트
+```
+
+| 파일 | 내용 |
+| --- | --- |
+| [`deploy/k3s/app.yaml`](deploy/k3s/app.yaml) | 백엔드 **Deployment**(CPU 요청 150m, readinessProbe, `cluster` 프로필, 프록시 뒤 HTTPS 인식) + **Service** |
+| [`deploy/k3s/hpa.yaml`](deploy/k3s/hpa.yaml) | **HPA** `autoscaling/v2` → Deployment `chzzk`, min 1 · max 3, CPU 50%, 축소 안정화 300초(기본값) |
+| [`deploy/k3s/ingress.yaml`](deploy/k3s/ingress.yaml) | Traefik **Ingress**(yewonjune.com·www, TLS `certresolver=le`) + http→https Middleware |
+| [`deploy/k3s/traefik/traefik-config.yaml`](deploy/k3s/traefik/traefik-config.yaml) | K3s Traefik 에 Let's Encrypt 리졸버·인증서 저장 볼륨 추가 (HelmChartConfig) |
+| [`deploy/k3s/data.yaml`](deploy/k3s/data.yaml) | PostgreSQL · Redis · 업로드 볼륨 |
+| [`deploy/k3s/install.sh`](deploy/k3s/install.sh) | VM 방화벽(파드 대역) → K3s 설치 → Traefik 설정 → Secret → 배포까지 한 번에 |
+| [`.github/workflows/image.yml`](.github/workflows/image.yml) | 백엔드 이미지 **linux/arm64**·amd64 빌드 → `ghcr.io/yewonjune/chzzk-clone:latest` |
+| [`load/oci-k3s.sh`](load/oci-k3s.sh) | 배포한 `https://yewonjune.com` 에 k6 부하 (+ 상태 유지 확인) |
+
+### VM 아키텍처에 맞는 이미지
+
+- VM 은 **A1(Ampere, `uname -m` = `aarch64`)** 이라 **linux/arm64** 이미지가 필요합니다.
+- 백엔드: GitHub Actions(`image.yml`)가 `docker buildx --platform linux/arm64,linux/amd64` 로 멀티 아키텍처 이미지를 만들어 GHCR 에 올리고, K3s 가 노드 아키텍처(arm64)에 맞는 것을 자동으로 받습니다. `Dockerfile` 의 빌드 단계는 `--platform=$BUILDPLATFORM` 이라 Gradle 은 러너에서 한 번만 돌고(jar 는 아키텍처 무관), 실행 단계(`eclipse-temurin:17-jre`)만 arm64 로 만들어집니다.
+- 의존 이미지: `postgres:16-alpine`, `redis:7-alpine`, K3s 기본 Traefik·Metrics Server·local-path 모두 공식 이미지가 linux/arm64 를 지원합니다.
+- 처음 한 번 GHCR 패키지를 공개로: GitHub → 프로필 → **Packages → chzzk-clone → Package settings → Change visibility → Public**. 확인: VM 에서 `sudo k3s crictl pull ghcr.io/yewonjune/chzzk-clone:latest` 후 `sudo k3s crictl inspecti ghcr.io/yewonjune/chzzk-clone:latest | grep -i arch` → `arm64`.
+
+### 설치·배포 절차 (OCI VM 한 대)
+
+1. **VM** (완료): 홈 리전 Osaka, `VM.Standard.A1.Flex` **1 OCPU · 6GB** (2 OCPU·12GB 는 재고 부족), Ubuntu 24.04 aarch64, 공인 IP `140.83.54.21`. 보안 목록 수신 TCP 80·443, VM iptables 에 80·443 허용(REJECT 앞).
+2. **이미지**: 저장소 `main` 에 push(또는 Actions → *Backend image* → Run workflow) → GHCR 에 `latest` 생성 → 패키지 Public.
+3. **VM 에 접속해 설치·배포**
+   ```bash
+   ssh -i <프라이빗 키> ubuntu@140.83.54.21
+   sudo apt-get install -y git && git clone https://github.com/yewonjune/chzzk-clone.git && cd chzzk-clone
+   cp deploy/k3s/.env.example deploy/k3s/.env && chmod 600 deploy/k3s/.env
+   nano deploy/k3s/.env          # ACME_EMAIL, DB_PASSWORD (긴 무작위 값) — 실제 값은 저장소에 올리지 않음
+   bash deploy/k3s/install.sh    # K3s 설치 → Traefik Let's Encrypt → Secret → PostgreSQL·Redis·백엔드·Ingress·HPA
+   ```
+4. **DNS 전 확인** (VM 안): `curl -sk --resolve yewonjune.com:443:127.0.0.1 https://yewonjune.com/actuator/health` → `{"status":"UP"}`
+5. **DNS 변경**: 호스팅케이알 DNS 관리 → `@` A 레코드 `161.33.4.50` → **`140.83.54.21`**. `nslookup yewonjune.com 8.8.8.8` 로 반영 확인 → Traefik 이 인증서 발급(`kubectl -n kube-system logs deploy/traefik | grep -i acme`) → `https://yewonjune.com` 자물쇠 확인. 문제가 없으면 6단계 Micro VM 은 중지.
+6. **갱신**: 새 이미지가 올라오면 `kubectl -n chzzk rollout restart deployment/chzzk` (교체 중에도 준비된 파드가 항상 1개 이상: `maxUnavailable: 0`).
+
+> 6단계 Micro VM 의 H2 데이터는 PostgreSQL 로 옮기지 않았습니다(새 VM 에서 새로 시작). 7단계에서 확인하는 "데이터 유지"는 K3s 위에서 만든 계정·방송·댓글·후원이 **백엔드 파드가 늘고 줄고 교체돼도** 남는지입니다.
+
+### 최대 파드 수 산정 (1 OCPU · 6GB)
+
+HPA 는 파드의 **CPU 요청량** 합이 노드의 할당 가능 CPU 안에 들어올 때만 새 파드를 띄울 수 있습니다(넘으면 `Pending`).
+
+| 항목 | CPU 요청 | 메모리 요청 |
+| --- | --- | --- |
+| 노드 할당 가능 (1 OCPU = 1 vCPU, `kubectl describe node` 의 Allocatable) | **1000m** | **약 5.8Gi** |
+| K3s 시스템 파드 (coredns 100m, metrics-server 100m, traefik·local-path 0) | −200m | −약 140Mi |
+| K3s 서버 프로세스 자체 (파드 아님, 요청량에 안 잡히지만 실제로 씀) | (약 100~200m 사용) | (약 0.5~0.7Gi 사용) |
+| PostgreSQL | −100m | −256Mi |
+| Redis | −50m | −64Mi |
+| **백엔드에 남는 몫** | **650m** | **약 5.3Gi** |
+| 백엔드 파드 1개 | 150m | 512Mi (한도 768Mi) |
+
+- 요청량만 보면 650m ÷ 150m = 4개까지 들어가지만, K3s 서버 프로세스와 OS 가 실제로 CPU 를 100~200m 쓰고 롤링 업데이트 때 `maxSurge: 1` 로 파드가 하나 더 떠야 하므로 **최대 3개**(요청 450m)로 정했습니다. 3개 + 교체용 1개 = 600m 로 650m 안에 들어갑니다.
+- 메모리는 3개(최대 768Mi × 3 ≈ 2.3Gi) + K3s·DB·Redis(약 1.5Gi) ≈ 3.8Gi 로 6GB 안에 여유가 있어 CPU 가 먼저 한계입니다.
+- 최소 1개: 평소 부하는 작고, 백엔드 파드가 교체·재시작될 때도 상태가 모두 밖(PostgreSQL·Redis·볼륨)에 있어 1개로 시작해도 데이터가 유지됩니다.
+- CPU 요청 150m 은 기동 직후가 아닌 평상시 유휴 사용량(약 10~30m)보다 충분히 크고, 부하 때 50%(75m)를 쉽게 넘어 확장이 관찰되도록 잡았습니다. 실제 Allocatable 값은 설치 후 `kubectl describe node | grep -A6 Allocatable` 로 확인해 아래 기록 표에 남깁니다.
+
+### 단일 VM 장애의 영향
+
+- 노드가 한 대라 **VM·K3s 가 멈추면 서비스 전체가 멈춥니다**. HPA 는 같은 VM 안에서 파드 수만 늘리므로 **CPU 부하 분산과 파드 하나의 장애 복구**에는 도움이 되지만, VM 장애·OCI 점검·디스크 손상은 막지 못합니다.
+- 데이터(PostgreSQL·Redis AOF·업로드 영상)는 VM 부트 볼륨의 local-path 에 있어, **VM 이 재부팅되면 그대로 살아나지만** 부트 볼륨이 손상되거나 VM 을 지우면 함께 사라집니다 → 개선: OCI 블록 볼륨 백업, `pg_dump` 정기 백업.
+- 백엔드 파드 하나가 죽으면 Service 가 준비된 다른 파드로만 보내고, Deployment 가 새 파드를 띄웁니다. 방송 중이던 송출·시청 화면은 5단계의 재연결 유예(20초) 안에 다른 파드로 다시 붙습니다.
+- PostgreSQL·Redis 는 각각 1개라 그 파드가 재시작되는 동안(수 초~수십 초)은 readiness 가 실패해 백엔드가 요청을 받지 않습니다.
+- 1 OCPU 를 K3s·DB·백엔드가 나눠 쓰므로 부하가 매우 크면 파드 수가 3개여도 응답이 느려집니다(노드를 늘리는 것이 다음 단계).
+
 ## 공개 범위와 권한
 
 **시청과 목록 조회는 로그인 없이 누구나** 할 수 있습니다. 방송·다시보기 목록과 상세, 영상 재생, 라이브 시청, **댓글 목록 읽기**가 모두 공개입니다. 스트리밍 사이트로서 처음 온 사람도 볼 수 있어야 하고, 시청 자체로는 누구의 데이터도 바뀌지 않기 때문입니다. 응답에는 사용자의 **닉네임과 번호만** 담기고, 로그인 아이디·비밀번호 해시는 어떤 응답에도 포함되지 않습니다.
@@ -332,6 +416,17 @@ npm run dist:mac            # macOS 에서 → desktop/dist/*.dmg, *.zip (macOS 
 - 3단계 이전에 만들어진(소유자가 없는) 기록은 "익명"으로 보이며, 누구도 수정·삭제할 수 없습니다(댓글 작성은 가능).
 
 ## 이번 단계 구현 범위
+
+**7단계에서 구현함 — OCI 단일 서버 오토스케일 (K3s · HPA)**
+- OCI A1 VM(1 OCPU·6GB, aarch64) 한 대에 **K3s 단일 노드** — `deploy/k3s/install.sh` 로 설치·배포
+- 백엔드 이미지 **linux/arm64** (GitHub Actions buildx → GHCR), 의존 이미지(PostgreSQL·Redis·Traefik·Metrics Server)도 arm64
+- 백엔드 **Deployment**(CPU 요청 150m, readiness·liveness·startup probe, 무중단 롤링) + **Service**(준비된 파드로 분산) + **Traefik Ingress**(yewonjune.com HTTPS, Let's Encrypt 자동, http→https)
+- **HPA** `autoscaling/v2`: Deployment `chzzk`, 최소 1 · 최대 3, CPU 50%, 지표는 K3s Metrics Server. 최대 파드 수 산정 근거와 단일 VM 장애 영향은 위 절
+- 상태 유지: 세션 → Redis(AOF 볼륨), 기록(방송·댓글·후원 등) → PostgreSQL(PVC), 영상 → 공유 PVC, 방송 실시간 상태 → Redis — 백엔드 파드 교체·증감과 무관
+- 부하: `load/oci-k3s.sh` (k6, 배포 주소 대상 + 상태 유지 확인)
+- 공개 주소·데스크톱 앱은 그대로 `https://yewonjune.com`
+
+**7단계에서 하지 않음**: 노드 여러 대, DB·Redis 고가용성, 볼륨 백업 자동화, 클러스터 오토스케일러, 6단계 H2 데이터 이전
 
 **6단계에서 구현함 — 도메인·OCI 배포와 Windows/macOS 클라이언트**
 - **배포 설정** ([`deploy/oci/`](deploy/oci/)): VM 한 대에서 `docker compose up -d --build` 로 전체 실행
@@ -471,6 +566,35 @@ cloudflared tunnel --url http://localhost:8080
 - 방송을 시작하려면 휴대폰에서도 **로그인**해야 합니다(시청은 로그인 불필요).
 
 ## 직접 확인 절차
+
+### G. 단일 VM 오토스케일 (7단계) — 노드 1대, 지표, 파드 증감, 데이터 유지
+
+VM 에서 터미널 3개(SSH)를 열고, 부하는 PC 에서 줍니다.
+
+1. **노드 1대 확인 (작업 전)**: `kubectl get nodes` → `Ready` 1줄.
+2. **지표 수집**: `kubectl top nodes` / `kubectl top pods -n chzzk` → CPU(m)·메모리 값이 나옴 (Metrics Server).
+3. **기준 데이터 만들기**: `https://yewonjune.com` 에서 가입 → 다시보기 등록 → 댓글 → 후원(테스트 결제). 방송 목록과 이 데이터를 화면으로 확인.
+4. **관찰 시작 (VM 터미널 2개)**: `kubectl -n chzzk get hpa -w` / `kubectl -n chzzk get pods -w`
+5. **부하 (PC, Docker 필요)**: `bash load/oci-k3s.sh` — 최대 30명이 방송·다시보기 목록·상세를 1분 동안 늘려 4분 유지 후 30초에 걸쳐 종료, 그 뒤 7분 더 상태 유지 확인.
+   - ✅ 부하 중: HPA `TARGETS` 가 50% 를 넘고 `REPLICAS` 1 → 2 → 3, 새 파드가 `Running 1/1`(readiness 통과) 이 된 뒤 요청을 받음.
+   - ✅ 부하 종료 후: 약 **5분**(축소 안정화) 뒤 3 → 1 로 줄어듦.
+   - ✅ k6 결과 `checks{scenario:watch}` 100% — 같은 로그인 사용자의 세션·방송 목록·댓글이 파드 증감 중에도 유지.
+6. **다시 확인 (작업 후)**: `kubectl get nodes` → 여전히 1대. `https://yewonjune.com` 에서 3번의 계정으로 로그인 상태·다시보기 재생·댓글·후원 내역이 그대로인지, 데스크톱 앱 목록이 그대로인지 확인.
+7. (선택) **파드 교체에도 유지**: `kubectl -n chzzk rollout restart deployment/chzzk` 또는 `kubectl -n chzzk delete pod -l app=chzzk` 후 6번 반복.
+
+**결과 기록** (실행 후 기입)
+
+| 항목 | 값 |
+| --- | --- |
+| 날짜 · 측정 위치 | ___ |
+| 노드 (`kubectl get nodes`, 전 / 후) | ___ / ___ |
+| 할당 가능 자원 (`kubectl describe node` Allocatable) | cpu ___ · memory ___ |
+| 부하 조건 | `load/oci-k3s.sh` — 최대 ___명, 유지 ___, 대상 `https://yewonjune.com` |
+| 부하 전 | HPA ___% / 파드 ___개, `kubectl top pods` ___ |
+| 부하 중 (최대) | HPA ___% / 파드 ___개 (늘어난 시각 ___) |
+| 부하 후 | 파드 ___개로 줄어든 시각 ___ (부하 종료 후 ___분) |
+| k6 요약 | 요청 ___건, 실패율 ___, p95 ___ms, watch checks ___% |
+| 데이터 유지 | 로그인 ___ · 방송 목록 ___ · 다시보기 ___ · 댓글 ___ · 후원 ___ |
 
 ### F. 공개 배포·데스크톱 앱 (6단계) — 외부 네트워크에서 도메인·HTTPS·다운로드·재생
 
@@ -813,7 +937,8 @@ src/test/java/                  통합 테스트 (ApiClient: 사용자별 세션
                                 Cluster*Test: Testcontainers 로 PostgreSQL·Redis + 서버 2대 (./gradlew clusterTest)
 Dockerfile, .dockerignore       컨테이너 이미지
 k8s/                            Kubernetes 배포 (namespace · PostgreSQL · Redis · 업로드 PVC · 서버 · Service · HPA)
-load/autoscale.js               k6 부하 스크립트
+load/autoscale.js               k6 부하 스크립트 (load/oci-k3s.sh: 7단계 배포 주소 대상 실행)
+deploy/k3s/                     7단계 K3s: app(Deployment·Service) · data(PostgreSQL·Redis·볼륨) · ingress · hpa · traefik/ · install.sh · .env.example
 deploy/oci/                     6단계 OCI VM 배포: compose.yaml(Caddy·앱·PostgreSQL·Redis·coturn) · compose.micro.yaml(실제 배포: E2.1.Micro, H2, PostgreSQL·Redis 끔) · Caddyfile · .env.example · setup-vm.sh
 desktop/                        6단계 데스크톱 앱 (Electron): main.js · preload.js · renderer/(목록·재생 화면) · build/adhoc-sign.cjs
 .github/workflows/desktop.yml   Windows·macOS 패키지 빌드 → GitHub Releases
