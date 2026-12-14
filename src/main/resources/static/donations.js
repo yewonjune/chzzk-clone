@@ -10,6 +10,7 @@ window.chiDonations = {
     root.innerHTML = `
       <div class="section-head"><h2>후원</h2><p class="meta" data-total></p>
         <button class="btn btn-donate" type="button" data-donate hidden>♥ 후원하기</button></div>
+      <p class="meta test-mode-line"><span class="tag tag-test">TEST</span> 테스트 모드 · 실제 결제는 진행되지 않습니다.</p>
       <p class="meta" data-hint></p>
       <p class="error" data-error></p>
       <ul class="donations" data-list></ul>`;

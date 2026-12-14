@@ -14,7 +14,7 @@
   <main>
     <div class="donate-box">
       <h1>후원하기</h1>
-      <div class="notice" id="mode-notice"></div>
+      <div class="notice warn test-mode" id="mode-notice"><span class="tag tag-test">TEST</span> 테스트 모드입니다. 실제 결제는 진행되지 않으며 돈이 빠져나가지 않습니다.</div>
 
       <div id="need-login" class="login-needed" hidden>
         <p>후원하려면 로그인이 필요합니다.</p>
@@ -53,9 +53,9 @@
     (async () => {
       try {
         config = await chi.api('/api/payments/config');
-        $('mode-notice').innerHTML = config.provider === 'toss'
-          ? '토스페이먼츠 <b>테스트 모드</b>입니다. 결제창에 카드 정보를 넣어도 실제로 돈이 빠져나가지 않습니다.'
-          : '<b>내장 테스트 결제창</b>으로 동작합니다. (토스페이먼츠 테스트 키를 설정하면 토스 결제창이 열립니다) 실제 결제는 일어나지 않습니다.';
+        $('mode-notice').innerHTML = '<span class="tag tag-test">TEST</span> ' + (config.provider === 'toss'
+          ? '토스페이먼츠 <b>테스트 모드</b>입니다. 결제창에 카드 정보를 넣어도 <b>실제 결제는 진행되지 않습니다.</b>'
+          : '<b>내장 테스트 결제창</b>으로 동작합니다. <b>실제 결제는 진행되지 않습니다.</b>');
         $('amount-hint').textContent = `${chi.won(config.minAmount)} ~ ${chi.won(config.maxAmount)}, ${config.amountUnit}원 단위`;
 
         await chi.ready;

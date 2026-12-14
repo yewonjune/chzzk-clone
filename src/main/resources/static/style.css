@@ -159,6 +159,9 @@ section + section { margin-top: 36px; }
   border: 1px solid var(--border); font-size: 14px; color: var(--muted);
 }
 .notice.warn { border-color: #6b4b16; color: #f1c27d; }
+/* 후원 테스트 모드 표시: 실제 결제가 아님을 알림 */
+.tag.tag-test { background: #ffb020; color: #2a1a00; vertical-align: 1px; margin-right: 4px; }
+.test-mode-line { margin: 4px 0 0; font-size: 13px; }
 .summary { display: grid; gap: 4px; margin-top: 12px; font-size: 14px; color: var(--muted); }
 .summary b { color: var(--text); font-weight: 600; }
 
